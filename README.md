@@ -55,12 +55,14 @@ On first load, the extension creates:
 
 If `PI_CODING_AGENT_DIR` is set, the config is created under that agent directory instead.
 
-Default config:
+Fast Mode is off by default. New configs include the [default model list](./utils.ts), based on OpenAI's [API Fast pricing tables](https://developers.openai.com/api/docs/pricing?latest-pricing=fast) and the [Codex model catalog](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json). The list includes GPT-6.3 Astra for both providers. Availability depends on your account and region. Fast Mode can increase [usage and cost](https://developers.openai.com/codex/pricing?codex-pricing-speed=fast#speed-multipliers).
+
+**Upgrading:** An existing `models` array replaces the defaults. To use the updated defaults, remove just the `models` field and reload the extension. To keep a custom list, add only the models you want. For example, to allow Fast Mode only for GPT-6.3 Astra:
 
 ```json
 {
   "enabled": false,
-  "models": ["openai/gpt-5.4", "openai/gpt-5.5", "openai-codex/gpt-5.4", "openai-codex/gpt-5.5"]
+  "models": ["openai/gpt-6.3-astra", "openai-codex/gpt-6.3-astra"]
 }
 ```
 

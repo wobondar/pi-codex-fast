@@ -70,11 +70,41 @@ export interface CreateFastModeStreamOptions {
 
 export const PACKAGE_NAME = "pi-codex-fast";
 export const STATUS_KEY = "pi-fast-mode";
+// Cross-check the API Fast pricing tables and the Codex CLI's priority tiers.
+// Keep provider-qualified IDs so API-only models don't opt in on Codex.
+const SHARED_FAST_MODELS = [
+  "gpt-6.3-astra",
+  "gpt-6.2-astra",
+  "gpt-6.2-sol",
+  "gpt-6.1-sol",
+  "gpt-6.1-terra",
+  "gpt-6-astra",
+  "gpt-6-sol",
+  "gpt-6-luna",
+  "gpt-5.6-sol",
+  "gpt-5.6-terra",
+  "gpt-5.6-luna",
+  "gpt-5.5",
+  "gpt-5.4",
+] as const;
 export const DEFAULT_FAST_MODELS = [
-  "openai/gpt-5.4",
-  "openai/gpt-5.5",
-  "openai-codex/gpt-5.4",
-  "openai-codex/gpt-5.5",
+  ...SHARED_FAST_MODELS.map((id) => `openai/${id}`),
+  "openai/gpt-5.4-mini",
+  "openai/gpt-5.3-codex",
+  "openai/gpt-5.2",
+  "openai/gpt-5.1",
+  "openai/gpt-4.1",
+  "openai/gpt-4.1-mini",
+  "openai/gpt-4o",
+  "openai/gpt-4o-mini",
+  "openai/gpt-6.3-astra-healthcare",
+  "openai/gpt-6.2-astra-healthcare",
+  "openai/gpt-6.2-sol-healthcare",
+  "openai/gpt-6.1-sol-healthcare",
+  "openai/gpt-6.1-terra-healthcare",
+  "openai/gpt-6-astra-healthcare",
+  "openai/gpt-6-luna-healthcare",
+  ...SHARED_FAST_MODELS.map((id) => `openai-codex/${id}`),
 ] as const;
 export const DEFAULT_CONFIG: PiFastModeConfig = {
   enabled: false,

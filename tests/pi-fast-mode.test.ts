@@ -6,6 +6,7 @@ import type { Context, Model } from "@earendil-works/pi-ai";
 import piFastModeExtension, { createPiFastModeExtension } from "../index";
 import {
   DEFAULT_CONFIG,
+  DEFAULT_FAST_MODELS,
   buildOpenAICodexResponsesFastOptions,
   buildOpenAIResponsesFastOptions,
   createFastModeStream,
@@ -18,6 +19,7 @@ import {
   mergeConfig,
   normalizeFastModels,
   parseFastCommand,
+  resolveFastServiceTier,
   savePiFastModeConfig,
   shouldApplyFastMode,
   type FastModeStreamers,
@@ -90,17 +92,13 @@ test("creates, saves, and loads config under the pi agent extensions directory",
 
     const loaded = loadPiFastModeConfig(agentDir);
     expect(loaded.enabled).toBe(false);
-    expect(loaded.models).toEqual([
-      "openai/gpt-5.4",
-      "openai/gpt-5.5",
-      "openai-codex/gpt-5.4",
-      "openai-codex/gpt-5.5",
-    ]);
+    expect(loaded.models).toEqual(DEFAULT_FAST_MODELS);
     expect(loaded.style).toBe("static");
 
     const defaultRaw = JSON.parse(readFileSync(configPath, "utf8"));
     expect(Object.keys(defaultRaw)).toEqual(["enabled", "models"]);
     expect(defaultRaw.enabled).toBe(false);
+    expect(defaultRaw.models).toEqual(DEFAULT_FAST_MODELS);
 
     savePiFastModeConfig({ enabled: true }, agentDir);
     const enabledRaw = JSON.parse(readFileSync(configPath, "utf8"));
@@ -118,6 +116,23 @@ test("creates, saves, and loads config under the pi agent extensions directory",
     expect(raw.style).toBe("glow");
   } finally {
     rmSync(agentDir, { recursive: true, force: true });
+  }
+});
+
+test("Fast defaults request priority only for eligible provider and model pairs", () => {
+  const enabled = { ...DEFAULT_CONFIG, enabled: true };
+  for (const provider of ["openai", "openai-codex"]) {
+    for (const id of ["gpt-5.4", "gpt-5.5", "gpt-6-luna", "gpt-6.2-sol", "gpt-6.3-astra"]) {
+      expect(resolveFastServiceTier(enabled, { provider, id })).toBe("priority");
+      expect(resolveFastServiceTier(DEFAULT_CONFIG, { provider, id })).toBeUndefined();
+    }
+    for (const id of ["gpt-5.4-nano", "gpt-5.5-pro", "gpt-6.3-astra-law", "gpt-future"]) {
+      expect(resolveFastServiceTier(enabled, { provider, id })).toBeUndefined();
+    }
+  }
+  for (const id of ["gpt-4o-mini", "gpt-5.3-codex", "gpt-5.4-mini", "gpt-6.3-astra-healthcare"]) {
+    expect(resolveFastServiceTier(enabled, { provider: "openai", id })).toBe("priority");
+    expect(resolveFastServiceTier(enabled, { provider: "openai-codex", id })).toBeUndefined();
   }
 });
 
